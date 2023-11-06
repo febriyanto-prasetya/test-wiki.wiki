@@ -23,8 +23,8 @@ Buat Kube Secret dari file Service Account Key JSON yang telah dibuat sebelumnya
 `kubectl -n aladin create secret generic google-sa-key --from-file=key-b23de2b2ae9.json`
 
 ## 5. Kube Deployments
-### 5.1 Download file deployment.yml
-[deployment.yml](https://github.com/febriyanto-prasetya/test-wiki/blob/main/deploy/gke/deployment.yml)
+### 5.1 Deployment manifest
+Download [deployment.yml](https://github.com/febriyanto-prasetya/test-wiki/blob/main/deploy/gke/deployment.yml)
 
 ### 5.2 ENV
 Isi env berikut untuk merujuk kepada Google Secret Manager yang telah kita buat sebelumnya:
@@ -39,7 +39,7 @@ GSM_VERSION_ID = 9
 ![](https://github.com/febriyanto-prasetya/test-wiki/blob/main/deploy/wiki-assets/gsm%20secret%20version.png)
 
 ### 5.3 Pod Resources
-Sesuaikan field resources requests & limits sesuai dengan kapasitas cluster.
+Sesuaikan resources requests & limits sesuai dengan kapasitas cluster.
 
 ```
 ...
@@ -56,7 +56,6 @@ Sesuaikan field resources requests & limits sesuai dengan kapasitas cluster.
 ```
 
 ### 5.4 Buat Deployment
-
 Jalankan command berikut untuk membuat deployment:
 
 `kubectl -n aladin create -f deployment.yml`
@@ -66,17 +65,19 @@ Lihat pada menu Workload GKE, jika status OK maka middleware telah berhasil dide
 ![](https://github.com/febriyanto-prasetya/test-wiki/blob/main/deploy/wiki-assets/gke%20workload.png)
 
 ## 6. Expose Middleware Service
-
 Supaya middleware dapat diakses kita perlu meng-expose terlebih dahulu.
 
-### 6.1 Service Manifest
-Buat Kube Service untuk middleware dengan manifest berikut [service.yml](https://github.com/febriyanto-prasetya/test-wiki/blob/main/deploy/gke/service.yml)
+### 6.1 Service manifest
+Download [service.yml](https://github.com/febriyanto-prasetya/test-wiki/blob/main/deploy/gke/service.yml)
+
+Buat Kube Service untuk middleware dengan manifest tersebut:
 
 `kubectl -n aladin create -f service.yml`
 
-### 6.2 SSL Certificate
-Buat SSL Certificate dengan Google Managed Certificate dengan manifest berikut [certs.yml](https://github.com/febriyanto-prasetya/test-wiki/blob/main/deploy/gke/certs.yml)
+### 6.2 SSL Certificate manifest
+Download [certs.yml](https://github.com/febriyanto-prasetya/test-wiki/blob/main/deploy/gke/certs.yml)
 
+Buat SSL Certificate dengan Google Managed Certificate dengan manifest berikut
 Pada spec domains, isikan subdomain/domain yang digunakan untuk mengakses middleware. Setelah itu buat cert dengan command berikut:
 
 `kubectl -n aladin create -f certs.yml`
@@ -86,12 +87,13 @@ Untuk melihat status certificate dapat dilihat pada menu Google Cloud - Certific
 ![](https://github.com/febriyanto-prasetya/test-wiki/blob/main/deploy/wiki-assets/gcm%20certs.png)
 
 ### 6.3 HTTP to HTTPS Redirect Rule
-Jika ingin melakukan redirect setiap http request ke middleware menjadi https dapat menggunakan FrontendConfig berikut [frontend-config.yml](https://github.com/febriyanto-prasetya/test-wiki/blob/main/deploy/gke/frontend-config.yml)
+Download [frontend-config.yml](https://github.com/febriyanto-prasetya/test-wiki/blob/main/deploy/gke/frontend-config.yml)
+Jika ingin melakukan redirect setiap http request ke middleware menjadi https dapat menggunakan FrontendConfig 
 
 `kubectl -n aladin create -f frontend-config.yml`
 
-### 6.4 Ingress Manifest
-Buat Kube Ingress dengan manifest berikut [ingress.yml](https://github.com/febriyanto-prasetya/test-wiki/blob/main/deploy/gke/ingress.yml)
+### 6.4 Ingress manifest
+Download [ingress.yml](https://github.com/febriyanto-prasetya/test-wiki/blob/main/deploy/gke/ingress.yml)
 
 Sebelum membuat ingress, sesuaikan beberapa field berikut:
 * networking.gke.io/managed-certificates = sesuaikan dengan nama cert yang dibuat pada langkah 6.2.
@@ -101,3 +103,5 @@ Sebelum membuat ingress, sesuaikan beberapa field berikut:
 Buat ingress dengan command berikut:
 
 `kubectl -n aladin create -f ingress.yml`
+
+![](https://github.com/febriyanto-prasetya/test-wiki/blob/main/deploy/wiki-assets/ingress.png)
